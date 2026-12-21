@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>International Market — Global Multi-Vendor Store</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background: #f3f4f6; color: #111827; }
+    header { background: #131921; color: #fff; padding: 12px 20px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; position: sticky; top: 0; z-index: 100; }
+    .logo { font-size: 1.4rem; font-weight: 800; color: #ff9900; cursor: pointer; }
+    .logo span { color: #fff; font-weight: 400; font-size: 1rem; }
+    .search-bar { flex: 1; min-width: 220px; max-width: 500px; display: flex; }
+    .search-bar input { flex: 1; padding: 9px 12px; border: none; border-radius: 6px 0 0 6px; outline: none; }
+    .search-bar button { background: #ff9900; border: none; padding: 0 16px; border-radius: 0 6px 6px 0; font-weight: 700; cursor: pointer; }
+    .nav-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .btn { padding: 8px 14px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.9rem; }
+    .btn-primary { background: #ff9900; color: #111; }
+    .btn-outline { background: transparent; color: #fff; border: 1px solid #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-wallet { background: #10b981; color: #fff; }
+    .hero { background: linear-gradient(135deg, #232f3e, #37475a); color: #fff; text-align: center; padding: 36px 20px; }
+    .hero h1 { font-size: 1.9rem; margin-bottom: 8px; }
+    .categories { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; padding: 14px 20px; background: #fff; border-bottom: 1px solid #e5e7eb; }
+    .cat-btn { padding: 7px 15px; border-radius: 20px; border: 1px solid #d1d5db; background: #fff; cursor: pointer; }
+    .cat-btn.active { background: #131921; color: #fff; border-color: #131921; }
+    .mode-banner { background: #d1fae5; color: #065f46; text-align: center; padding: 8px 15px; font-size: 0.88rem; }
+    .container { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
+    .card { background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid #e5e7eb; display: flex; flex-direction: column; }
+    .card img { width: 100%; height: 190px; object-fit: cover; background: #e5e7eb; }
+    .card-body { padding: 14px; flex: 1; display: flex; flex-direction: column; }
+    .store-tag { font-size: 0.78rem; color: #0369a1; font-weight: 700; margin-bottom: 4px; }
+    .card h3 { font-size: 1.05rem; margin-bottom: 6px; }
+    .card p { font-size: 0.88rem; color: #4b5563; margin-bottom: 10px; flex: 1; }
+    .price { font-size: 1.2rem; font-weight: 800; color: #b12704; margin-bottom: 10px; }
+    .buy-btn { display: block; text-align: center; background: #25d366; color: #fff; text-decoration: none; padding: 9px; border-radius: 6px; font-weight: 700; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 200; padding: 16px; }
+    .modal.open { display: flex; }
+    .modal-content { background: #fff; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; border-radius: 10px; padding: 22px; position: relative; }
+    .close-btn { position: absolute; top: 12px; right: 14px; font-size: 1.4rem; cursor: pointer; border: none; background: none; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+    .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 6px; }
+    .tab-switch { display: flex; gap: 6px; margin-bottom: 14px; }
+    .tab-switch button { flex: 1; padding: 8px 6px; border: 1px solid #d1d5db; background: #f9fafb; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.82rem; }
+    .tab-switch button.active { background: #131921; color: #fff; }
+
+    /* Wallet Styles */
+    .balance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+    .balance-card { padding: 12px; border-radius: 8px; text-align: center; color: #fff; }
+    .seller-card { background: #1f2937; }
+    .admin-card { background: #065f46; }
+    .balance-card p { margin: 0; font-size: 0.75rem; color: #d1d5db; }
+    .balance-card h3 { margin: 4px 0 0; font-size: 1.35rem; color: #34d399; }
+    .split-preview { font-size: 0.8rem; color: #059669; font-weight: 700; margin: -6px 0 10px; }
+    .wallet-msg { font-size: 0.85rem; text-align: center; font-weight: 700; margin: 10px 0; }
+    .history-section { margin-top: 14px; border-top: 1px solid #e5e7eb; padding-top: 10px; }
+    .history-section h4 { font-size: 0.9rem; margin-bottom: 8px; }
+    #txList { list-style: none; padding: 0; margin: 0; font-size: 0.82rem; }
+    #txList li { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #f3f4f6; gap: 8px; }
+    .tx-plus { color: #10b981; font-weight: 700; white-space: nowrap; }
+    .tx-minus { color: #ef4444; font-weight: 700; white-space: nowrap; }
+
+    footer { background: #131921; color: #e5e7eb; padding: 24px 20px; margin-top: 32px; text-align: center; font-size: 0.9rem; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; justify-content: center; margin-bottom: 10px; }
+    .footer-links a { color: #ff9900; text-decoration: none; }
+    .footer-links a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo" onclick="filterCategory('All')">International<span>Market</span></div>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search products, stores, or countries..." oninput="renderProducts()" />
+      <button onclick="renderProducts()">Search</button>
+    </div>
+    <div class="nav-actions" id="navActions">
+      <button class="btn btn-wallet" onclick="openWalletModal()">$ Wallet (<span id="topWalletBalance">$0.00</span>)</button>
+      <button class="btn btn-outline" onclick="openAuthModal('login')">Seller Login</button>
+      <button class="btn btn-primary" onclick="openAuthModal('signup')">Create Your Store</button>
+    </div>
+  </header>
+
+  <div class="mode-banner"><strong>Firebase Connected:</strong> Project <code>international-market-dd80f</code> | <strong>Commission:</strong> 10% Owner Fee on every sale</div>
+
+  <section class="hero">
+    <h1>Buy & Sell Worldwide on International Market</h1>
+    <button class="btn btn-primary" style="margin-top:12px; padding:10px 20px;" onclick="handleSellClick()">Start Selling Free Today</button>
+  </section>
+
+  <div class="categories">
+    <button class="cat-btn active" onclick="filterCategory('All', this)">All</button>
+    <button class="cat-btn" onclick="filterCategory('Fashion', this)">Fashion & Suits</button>
+    <button class="cat-btn" onclick="filterCategory('Electronics', this)">Electronics</button>
+    <button class="cat-btn" onclick="filterCategory('Food', this)">Organic & Food</button>
+    <button class="cat-btn" onclick="filterCategory('Handmade', this)">Handmade</button>
+  </div>
+
+  <main class="container">
+    <div class="grid" id="productGrid"></div>
+  </main>
+
+  <!-- Wallet Modal (Firebase Firestore + 10% Owner Commission) -->
+  <div class="modal" id="walletModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('walletModal')">&times;</button>
+      <h2 style="margin-bottom:6px;">$ International Market Wallets</h2>
+
+      <div class="balance-grid">
+        <div class="balance-card seller-card">
+          <p>Seller Wallet (90%)</p>
+          <h3 id="sellerBalanceEl">$0.00</h3>
+        </div>
+        <div class="balance-card admin-card">
+          <p>Owner Wallet (10% Fee)</p>
+          <h3 id="adminBalanceEl">$0.00</h3>
+        </div>
+      </div>
+
+      <div class="tab-switch">
+        <button id="walletRecTab" class="active" onclick="switchWalletTab('receive')">Receive / Sale ($)</button>
+        <button id="walletWitTab" onclick="switchWalletTab('withdraw')">Withdraw ($)</button>
+        <button id="walletOwnerTab" onclick="switchWalletTab('owner')">Owner Wallet</button>
+      </div>
+
+      <!-- Receive / Sale Form (Saved to Firebase) -->
+      <form id="receiveForm" onsubmit="handleReceive(event)">
+        <div class="form-group">
+          <label>Total Sale Amount ($)</label>
+          <input type="number" id="receiveAmount" min="1" step="0.01" placeholder="e.g. 100" oninput="updateSplitPreview()" required />
+        </div>
+        <p id="splitPreview" class="split-preview">10% Owner Wallet: $0.00 | Seller (90%): $0.00</p>
+        <div class="form-group">
+          <label>Order / Product Note (ya Payment TID)</label>
+          <input type="text" id="receiveNote" placeholder="e.g. Velvet Suit Order #101 - TID 12345" required />
+        </div>
+        <button type="submit" class="btn btn-wallet" style="width:100%; padding:10px;">+ Submit Sale to Firebase</button>
+      </form>
+
+      <!-- Withdraw Form (Saved to Firebase) -->
+      <form id="withdrawForm" onsubmit="handleWithdraw(event)" style="display:none;">
+        <div class="form-group">
+          <label>Withdraw From Wallet</label>
+          <select id="withdrawFrom" required>
+            <option value="seller">Seller Wallet (90%)</option>
+            <option value="admin">Website Owner Wallet (10% Commission)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Amount to Withdraw ($)</label>
+          <input type="number" id="withdrawAmount" min="1" step="0.01" placeholder="e.g. 50" required />
+        </div>
+        <div class="form-group">
+          <label>Withdraw Method</label>
+          <select id="withdrawMethod" required>
+            <option value="Bank Transfer">Bank Transfer</option>
+            <option value="JazzCash">JazzCash</option>
+            <option value="EasyPaisa">EasyPaisa</option>
+            <option value="USDT (Polygon)">USDT (Polygon)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Account No. / Wallet Address</label>
+          <input type="text" id="withdrawAccount" placeholder="Account No. ya Wallet Address" required />
+        </div>
+        <button type="submit" class="btn btn-danger" style="width:100%; padding:10px;">- Submit Withdraw Request</button>
+      </form>
+
+      <!-- Website Owner Wallet Details Tab (Saved in Firebase) -->
+      <form id="ownerWalletForm" onsubmit="saveOwnerDetails(event)" style="display:none;">
+        <div class="form-group">
+          <label>Owner / Market Name</label>
+          <input type="text" id="ownerName" placeholder="International Market Admin" required />
+        </div>
+        <div class="form-group">
+          <label>Owner JazzCash / EasyPaisa / Bank Account</label>
+          <input type="text" id="ownerBank" placeholder="e.g. 0300-9716828 / IBAN" required />
+        </div>
+        <div class="form-group">
+          <label>Owner USDT (Polygon) Wallet Address</label>
+          <input type="text" id="ownerUsdt" placeholder="0x..." />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:10px;">Save Owner Wallet in Firebase</button>
+        <p style="font-size:0.78rem; color:#4b5563; margin-top:8px;">
+          Har sale ka 10% commission Firebase mein Owner Wallet ke naam se record hota hai.
+        </p>
+      </form>
+
+      <p id="walletMsg" class="wallet-msg"></p>
+
+      <div class="history-section">
+        <h4>Recent Transactions (Firebase)</h4>
+        <ul id="txList"></ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div class="modal" id="authModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('authModal')">&times;</button>
+      <div class="tab-switch">
+        <button id="loginTab" class="active" onclick="switchAuthTab('login')">Seller Login</button>
+        <button id="signupTab" onclick="switchAuthTab('signup')">Create Store</button>
+      </div>
+      <form id="authForm" onsubmit="handleAuth(event)">
+        <div id="signupFields" style="display:none;">
+          <div class="form-group"><label>Store Name</label><input type="text" id="storeName" placeholder="Sargodha Fabrics" /></div>
+          <div class="form-group"><label>Country</label><input type="text" id="storeCountry" placeholder="Pakistan" /></div>
+        </div>
+        <div class="form-group"><label>Email</label><input type="email" id="authEmail" required /></div>
+        <div class="form-group"><label>Password</label><input type="password" id="authPassword" required minlength="6" /></div>
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:10px;" id="authSubmitBtn">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Product Modal -->
+  <div class="modal" id="productModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('productModal')">&times;</button>
+      <h2 style="margin-bottom:12px;">Add Product</h2>
+      <form id="productForm" onsubmit="handleAddProduct(event)">
+        <div class="form-group"><label>Title</label><input type="text" id="prodTitle" required /></div>
+        <div class="form-group"><label>Category</label><select id="prodCategory"><option>Fashion</option><option>Electronics</option><option>Food</option><option>Handmade</option></select></div>
+        <div class="form-group"><label>Price</label><input type="text" id="prodPrice" required placeholder="$25 / Rs. 4,500" /></div>
+        <div class="form-group"><label>Image URL</label><input type="url" id="prodImage" placeholder="https://..." /></div>
+        <div class="form-group"><label>WhatsApp Number</label><input type="text" id="prodPhone" required placeholder="923009716828" /></div>
+        <div class="form-group"><label>Description</label><textarea id="prodDesc" rows="2" required></textarea></div>
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:10px;">Publish Product</button>
+      </form>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-links">
+      <a href="#disclaimer" onclick="openLegalModal('disclaimer');return false;">Disclaimer</a>
+      <a href="#terms" onclick="openLegalModal('terms');return false;">Terms and Conditions</a>
+      <a href="#contact" onclick="openLegalModal('contact');return false;">Contact Us</a>
+      <a href="#sitemap" onclick="openLegalModal('sitemap');return false;">Sitemap</a>
+    </div>
+    <div style="color:#9ca3af;font-size:0.82rem;">International Market • Multi-Vendor Storefront</div>
+  </footer>
+
+  <div class="modal" id="legalModal">
+    <div class="modal-content" style="max-width:540px;">
+      <button class="close-btn" onclick="closeModal('legalModal')">&times;</button>
+      <h2 id="legalTitle" style="margin-bottom:10px;"></h2>
+      <div id="legalBody" style="font-size:0.92rem;line-height:1.55;color:#374151;"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, doc, setDoc, getDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyANhbQy_031niwc6DQV-W9G0Ik49qdEvkQ",
+      authDomain: "international-market-dd80f.firebaseapp.com",
+      projectId: "international-market-dd80f",
+      storageBucket: "international-market-dd80f.firebasestorage.app",
+      messagingSenderId: "55006251144",
+      appId: "1:55006251144:web:a117e58fe0cc42f1c9373d",
+      measurementId: "G-YNFPEG68D1"
+    };
+
+    const FALLBACK_IMAGE = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="250" viewBox="0 0 400 250">
+        <rect width="400" height="250" fill="#e5e7eb"/>
+        <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#6b7280" font-family="sans-serif" font-size="18">No Image</text>
+      </svg>`
+    );
+
+    const escapeHtml = (str = "") =>
+      String(str).replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+
+    const sanitizeImageUrl = (url = "") => {
+      try {
+        const parsed = new URL(url);
+        return (parsed.protocol === "https:" || parsed.protocol === "http:") ? parsed.href : FALLBACK_IMAGE;
+      } catch {
+        return FALLBACK_IMAGE;
+      }
+    };
+
+    const LEGAL_PAGES = {
+      disclaimer: {
+        title: "Disclaimer",
+        html: "<p>International Market is a multi-vendor listing directory. Product quality, pricing, stock, and WhatsApp orders are handled directly by individual sellers.</p>"
+      },
+      terms: {
+        title: "Terms and Conditions",
+        html: "<p>By listing products or creating a store, sellers agree to provide accurate descriptions, valid contact numbers, and lawful goods. International Market charges a 10% platform commission on sales.</p>"
+      },
+      contact: {
+        title: "Contact Us",
+        html: `
+          <p>For support, takedowns, or store inquiries, please contact us:</p>
+          <p style="margin-top:10px;"><strong>Email:</strong> <a href="mailto:adnanbingi0@gmail.com" style="color:#0369a1;">adnanbingi0@gmail.com</a></p>
+          <p style="margin-top:6px;"><strong>Mobile / WhatsApp:</strong> <a href="https://wa.me/923009716828" target="_blank" rel="noopener noreferrer" style="color:#059669; font-weight:600;">+92 300 9716828</a></p>
+        `
+      },
+      sitemap: {
+        title: "Sitemap",
+        html: `
+          <ul style="padding-left:18px;">
+            <li><a href="#" onclick="closeModal('legalModal');filterCategory('All');return false;">All Products</a></li>
+            <li><a href="#" onclick="closeModal('legalModal');filterCategory('Fashion');return false;">Fashion &amp; Suits</a></li>
+            <li><a href="#" onclick="closeModal('legalModal');filterCategory('Electronics');return false;">Electronics</a></li>
+            <li><a href="#" onclick="closeModal('legalModal');filterCategory('Food');return false;">Organic &amp; Food</a></li>
+            <li><a href="#" onclick="closeModal('legalModal');filterCategory('Handmade');return false;">Handmade</a></li>
+            <li><a href="#" onclick="closeModal('legalModal');handleSellClick();return false;">Seller Portal / Add Product</a></li>
+          </ul>
+        `
+      }
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let currentUser = null, currentStore = null, authMode = 'login', selectedCategory = 'All', allProducts = [];
+
+    // -------- Firebase Wallet & 10% Commission Logic --------
+    let sellerBalance = 0;
+    let adminBalance = 0;
+    let transactions = [];
+
+    async function loadWalletFromFirebase() {
+      try {
+        const ownerSnap = await getDoc(doc(db, "settings", "owner_wallet"));
+        if (ownerSnap.exists()) {
+          const data = ownerSnap.data();
+          const nameEl = document.getElementById('ownerName');
+          const bankEl = document.getElementById('ownerBank');
+          const usdtEl = document.getElementById('ownerUsdt');
+          if (nameEl) nameEl.value = data.name || '';
+          if (bankEl) bankEl.value = data.bank || '';
+          if (usdtEl) usdtEl.value = data.usdt || '';
+        }
+
+        const salesSnap = await getDocs(query(collection(db, "wallet_txs"), orderBy("createdAt", "desc")));
+        let totalSeller = 0;
+        let totalOwner = 0;
+        const txRows = [];
+
+        salesSnap.forEach(d => {
+          const s = d.data();
+          const ownerFee = Number(s.ownerFee10 || 0);
+          const sellerShare = Number(s.sellerShare90 || 0);
+          totalOwner += ownerFee;
+          totalSeller += sellerShare;
+          txRows.push({
+            type: 'sale',
+            amount: Number(s.totalAmount || 0),
+            note: `${s.note || 'Sale'} [${s.status || 'pending'}] (Owner: $${ownerFee.toFixed(2)} | Seller: $${sellerShare.toFixed(2)})`,
+            date: s.createdAt ? new Date(s.createdAt).toLocaleDateString() : '',
+            ts: s.createdAt || 0
+          });
+        });
+
+        const witSnap = await getDocs(query(collection(db, "withdraw_requests"), orderBy("createdAt", "desc")));
+        witSnap.forEach(d => {
+          const w = d.data();
+          const amt = Number(w.amount || 0);
+          if (w.from === 'admin') totalOwner -= amt;
+          else totalSeller -= amt;
+          txRows.push({
+            type: 'withdraw',
+            amount: amt,
+            note: `${w.from === 'admin' ? 'Owner' : 'Seller'} Withdraw (${w.method}) [${w.status || 'pending'}]`,
+            date: w.createdAt ? new Date(w.createdAt).toLocaleDateString() : '',
+            ts: w.createdAt || 0
+          });
+        });
+
+        sellerBalance = Math.max(0, totalSeller);
+        adminBalance = Math.max(0, totalOwner);
+        transactions = txRows.sort((a, b) => b.ts - a.ts);
+        updateWalletUI();
+      } catch (err) {
+        console.error("Wallet load error:", err);
+      }
+    }
+
+    function updateWalletUI() {
+      const topEl = document.getElementById('topWalletBalance');
+      if (topEl) topEl.textContent = '$' + (sellerBalance + adminBalance).toFixed(2);
+      document.getElementById('sellerBalanceEl').textContent = '$' + sellerBalance.toFixed(2);
+      document.getElementById('adminBalanceEl').textContent = '$' + adminBalance.toFixed(2);
+
+      const list = document.getElementById('txList');
+      if (transactions.length === 0) {
+        list.innerHTML = '<li style="color:#6b7280;">Abhi koi Firebase transaction nahi hai.</li>';
+        return;
+      }
+      list.innerHTML = transactions.slice(0, 12).map(tx => {
+        const cls = tx.type === 'sale' ? 'tx-plus' : 'tx-minus';
+        const sign = tx.type === 'sale' ? '+' : '-';
+        return `<li><span>${escapeHtml(tx.note)}<br><small style="color:#6b7280">${escapeHtml(tx.date)}</small></span><span class="${cls}">${sign}$${Number(tx.amount).toFixed(2)}</span></li>`;
+      }).join('');
+    }
+
+    window.saveOwnerDetails = async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById('walletMsg');
+      try {
+        await setDoc(doc(db, "settings", "owner_wallet"), {
+          name: document.getElementById('ownerName').value.trim(),
+          bank: document.getElementById('ownerBank').value.trim(),
+          usdt: document.getElementById('ownerUsdt').value.trim(),
+          updatedAt: Date.now()
+        });
+        msgEl.style.color = '#10b981';
+        msgEl.textContent = 'Owner Wallet details Firebase mein save ho gayi hain!';
+      } catch (err) {
+        msgEl.style.color = '#ef4444';
+        msgEl.textContent = 'Error: ' + err.message;
+      }
+    };
+
+    window.openWalletModal = () => {
+      document.getElementById('walletMsg').textContent = '';
+      loadWalletFromFirebase();
+      window.openModal('walletModal');
+    };
+
+    window.switchWalletTab = (tab) => {
+      document.getElementById('receiveForm').style.display = tab === 'receive' ? 'block' : 'none';
+      document.getElementById('withdrawForm').style.display = tab === 'withdraw' ? 'block' : 'none';
+      document.getElementById('ownerWalletForm').style.display = tab === 'owner' ? 'block' : 'none';
+      document.getElementById('walletRecTab').classList.toggle('active', tab === 'receive');
+      document.getElementById('walletWitTab').classList.toggle('active', tab === 'withdraw');
+      document.getElementById('walletOwnerTab').classList.toggle('active', tab === 'owner');
+      document.getElementById('walletMsg').textContent = '';
+    };
+
+    window.updateSplitPreview = () => {
+      const amt = parseFloat(document.getElementById('receiveAmount').value) || 0;
+      const fee = amt * 0.10;
+      const sellerShare = amt - fee;
+      document.getElementById('splitPreview').textContent =
+        `10% Owner Wallet: $${fee.toFixed(2)} | Seller (90%): $${sellerShare.toFixed(2)}`;
+    };
+
+    window.handleReceive = async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById('walletMsg');
+      const total = parseFloat(document.getElementById('receiveAmount').value);
+      const note = document.getElementById('receiveNote').value.trim();
+      const commission = total * 0.10;
+      const sellerShare = total - commission;
+
+      try {
+        await addDoc(collection(db, "wallet_txs"), {
+          type: "sale",
+          sellerId: currentUser ? currentUser.uid : "guest",
+          storeName: currentStore?.storeName || "Customer / Store",
+          totalAmount: total,
+          ownerFee10: commission,
+          sellerShare90: sellerShare,
+          note: note,
+          status: "pending",
+          createdAt: Date.now()
+        });
+        msgEl.style.color = '#10b981';
+        msgEl.textContent = `Sale Firebase mein submit ho gayi! 10% ($${commission.toFixed(2)}) Owner aur 90% ($${sellerShare.toFixed(2)}) Seller.`;
+        document.getElementById('receiveForm').reset();
+        window.updateSplitPreview();
+        loadWalletFromFirebase();
+      } catch (err) {
+        msgEl.style.color = '#ef4444';
+        msgEl.textContent = 'Error: ' + err.message;
+      }
+    };
+
+    window.handleWithdraw = async (e) => {
+      e.preventDefault();
+      const msgEl = document.getElementById('walletMsg');
+      const from = document.getElementById('withdrawFrom').value;
+      const amount = parseFloat(document.getElementById('withdrawAmount').value);
+      const method = document.getElementById('withdrawMethod').value;
+      const account = document.getElementById('withdrawAccount').value.trim();
+
+      if (from === 'seller' && amount > sellerBalance) {
+        msgEl.style.color = '#ef4444';
+        msgEl.textContent = 'Seller Wallet balance kam hai!';
+        return;
+      }
+      if (from === 'admin' && amount > adminBalance) {
+        msgEl.style.color = '#ef4444';
+        msgEl.textContent = 'Owner Wallet (10% fee) balance kam hai!';
+        return;
+      }
+
+      try {
+        await addDoc(collection(db, "withdraw_requests"), {
+          from: from,
+          sellerId: currentUser ? currentUser.uid : "guest",
+          storeName: currentStore?.storeName || "Owner / Seller",
+          amount: amount,
+          method: method,
+          account: account,
+          status: "pending",
+          createdAt: Date.now()
+        });
+        msgEl.style.color = '#10b981';
+        msgEl.textContent = `Withdraw request ($${amount.toFixed(2)}) Firebase mein submit ho gayi!`;
+        document.getElementById('withdrawForm').reset();
+        loadWalletFromFirebase();
+      } catch (err) {
+        msgEl.style.color = '#ef4444';
+        msgEl.textContent = 'Error: ' + err.message;
+      }
+    };
+    // ------------------------------------------------------------
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (user) {
+        const snap = await getDoc(doc(db, "stores", user.uid));
+        currentStore = snap.exists() ? snap.data() : { storeName: user.email.split('@')[0], country: "Global" };
+      } else {
+        currentStore = null;
+      }
+      updateNav();
+    });
+
+    async function loadProducts() {
+      try {
+        const q = query(collection(db, "products"), orderBy("createdAt", "desc"));
+        const snapshot = await getDocs(q);
+        allProducts = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+      } catch (e) {
+        console.error(e);
+        allProducts = [];
+      }
+      window.renderProducts();
+    }
+
+    window.renderProducts = function() {
+      const search = document.getElementById('searchInput').value.toLowerCase().trim();
+      const filtered = allProducts.filter(p =>
+        (selectedCategory === 'All' || p.category === selectedCategory) &&
+        (
+          (p.title || '').toLowerCase().includes(search) ||
+          (p.storeName || '').toLowerCase().includes(search) ||
+          (p.country || '').toLowerCase().includes(search)
+        )
+      );
+      document.getElementById('productGrid').innerHTML = filtered.map(p => {
+        const phone = (p.phone || '').replace(/[^0-9]/g, '');
+        const imgSrc = sanitizeImageUrl(p.image);
+        return `
+          <div class="card">
+            <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.title || 'Product')}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';" />
+            <div class="card-body">
+              <div class="store-tag">${escapeHtml(p.storeName || 'Seller')} • ${escapeHtml(p.country || 'World')}</div>
+              <h3>${escapeHtml(p.title || 'Untitled')}</h3>
+              <p>${escapeHtml(p.desc || '')}</p>
+              <div class="price">${escapeHtml(p.price || '')}</div>
+              <a class="buy-btn" href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">Order via WhatsApp</a>
+            </div>
+          </div>
+        `;
+      }).join('') || '<p>Abhi koi product add nahi hua.</p>';
+    };
+
+    window.filterCategory = (cat, btn) => {
+      selectedCategory = cat;
+      document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      window.renderProducts();
+    };
+
+    function updateNav() {
+      const nav = document.getElementById('navActions');
+      const totalBal = '$' + (sellerBalance + adminBalance).toFixed(2);
+      const walletBtn = `<button class="btn btn-wallet" onclick="openWalletModal()">$ Wallet (<span id="topWalletBalance">${totalBal}</span>)</button>`;
+      nav.innerHTML = currentUser
+        ? `${walletBtn}<span style="color:#ff9900;font-weight:600;">${escapeHtml(currentStore?.storeName || 'Store')}</span><button class="btn btn-primary" onclick="openModal('productModal')">+ Add Product</button><button class="btn btn-danger" onclick="logout()">Logout</button>`
+        : `${walletBtn}<button class="btn btn-outline" onclick="openAuthModal('login')">Seller Login</button><button class="btn btn-primary" onclick="openAuthModal('signup')">Create Your Store</button>`;
+    }
+
+    window.openModal = id => document.getElementById(id).classList.add('open');
+    window.closeModal = id => document.getElementById(id).classList.remove('open');
+    window.openAuthModal = mode => { window.switchAuthTab(mode); window.openModal('authModal'); };
+    window.openLegalModal = (key) => {
+      const page = LEGAL_PAGES[key] || LEGAL_PAGES.disclaimer;
+      document.getElementById("legalTitle").textContent = page.title;
+      document.getElementById("legalBody").innerHTML = page.html;
+      window.openModal("legalModal");
+    };
+    window.switchAuthTab = mode => {
+      authMode = mode;
+      document.getElementById('loginTab').classList.toggle('active', mode === 'login');
+      document.getElementById('signupTab').classList.toggle('active', mode === 'signup');
+      document.getElementById('signupFields').style.display = mode === 'signup' ? 'block' : 'none';
+      document.getElementById('authSubmitBtn').textContent = mode === 'signup' ? 'Create My Store' : 'Login';
+    };
+    window.handleSellClick = () => currentUser ? window.openModal('productModal') : window.openAuthModal('signup');
+
+    window.handleAuth = async e => {
+      e.preventDefault();
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      const storeName = document.getElementById('storeName').value.trim() || "My Global Store";
+      const country = document.getElementById('storeCountry').value.trim() || "Pakistan";
+      try {
+        if (authMode === 'signup') {
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          await setDoc(doc(db, "stores", cred.user.uid), { storeName, country, email });
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+        window.closeModal('authModal');
+      } catch (err) { alert(err.message); }
+    };
+
+    window.logout = async () => { await signOut(auth); };
+
+    window.handleAddProduct = async e => {
+      e.preventDefault();
+      if (!currentUser) {
+        alert("Please log in first.");
+        return;
+      }
+      await addDoc(collection(db, "products"), {
+        sellerId: currentUser.uid,
+        title: document.getElementById('prodTitle').value.trim(),
+        category: document.getElementById('prodCategory').value,
+        price: document.getElementById('prodPrice').value.trim(),
+        image: sanitizeImageUrl(document.getElementById('prodImage').value.trim()),
+        phone: document.getElementById('prodPhone').value.trim(),
+        desc: document.getElementById('prodDesc').value.trim(),
+        storeName: currentStore?.storeName || "Global Seller",
+        country: currentStore?.country || "Global",
+        createdAt: Date.now()
+      });
+      document.getElementById('productForm').reset();
+      window.closeModal('productModal');
+      loadProducts();
+    };
+
+    loadWalletFromFirebase();
+    loadProducts();
+  </script>
+</body>
+</html>
