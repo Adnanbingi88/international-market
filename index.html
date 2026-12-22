@@ -20,7 +20,7 @@
     .btn-danger { background: #dc2626; color: #fff; }
     .btn-wallet { background: #10b981; color: #fff; }
     .hero { background: linear-gradient(135deg, #232f3e, #37475a); color: #fff; text-align: center; padding: 36px 20px; }
-    .hero h1 { font-size: 1.9rem; margin-bottom: 8px; }
+    .hero h1 { font-size: 1.9rem; margin-bottom: 0; }
     .categories { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; padding: 14px 20px; background: #fff; border-bottom: 1px solid #e5e7eb; }
     .cat-btn { padding: 7px 15px; border-radius: 20px; border: 1px solid #d1d5db; background: #fff; cursor: pointer; }
     .cat-btn.active { background: #131921; color: #fff; border-color: #131921; }
@@ -34,10 +34,12 @@
     .card h3 { font-size: 1.05rem; margin-bottom: 6px; }
     .card p { font-size: 0.88rem; color: #4b5563; margin-bottom: 10px; flex: 1; }
     .price { font-size: 1.2rem; font-weight: 800; color: #b12704; margin-bottom: 10px; }
-    .buy-btn { display: block; text-align: center; background: #25d366; color: #fff; text-decoration: none; padding: 9px; border-radius: 6px; font-weight: 700; }
+    .card-actions { display: flex; gap: 8px; flex-direction: column; }
+    .order-btn { width: 100%; background: #ff9900; color: #111; border: none; padding: 9px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+    .buy-btn { display: block; text-align: center; background: #25d366; color: #fff; text-decoration: none; padding: 8px; border-radius: 6px; font-weight: 700; font-size: 0.9rem; }
     .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); justify-content: center; align-items: center; z-index: 200; padding: 16px; }
     .modal.open { display: flex; }
-    .modal-content { background: #fff; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; border-radius: 10px; padding: 22px; position: relative; }
+    .modal-content { background: #fff; width: 100%; max-width: 460px; max-height: 90vh; overflow-y: auto; border-radius: 10px; padding: 22px; position: relative; }
     .close-btn { position: absolute; top: 12px; right: 14px; font-size: 1.4rem; cursor: pointer; border: none; background: none; }
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
@@ -45,6 +47,8 @@
     .tab-switch { display: flex; gap: 6px; margin-bottom: 14px; }
     .tab-switch button { flex: 1; padding: 8px 6px; border: 1px solid #d1d5db; background: #f9fafb; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.82rem; }
     .tab-switch button.active { background: #131921; color: #fff; }
+    .order-box { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; margin-bottom: 12px; font-size: 0.86rem; }
+    .pay-info { background: #fef3c7; border: 1px solid #f59e0b; border-radius: 8px; padding: 10px; margin-bottom: 12px; font-size: 0.82rem; color: #78350f; }
 
     /* Wallet Styles */
     .balance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
@@ -86,7 +90,6 @@
 
   <section class="hero">
     <h1>Buy & Sell Worldwide on International Market</h1>
-    <button class="btn btn-primary" style="margin-top:12px; padding:10px 20px;" onclick="handleSellClick()">Start Selling Free Today</button>
   </section>
 
   <div class="categories">
@@ -101,7 +104,57 @@
     <div class="grid" id="productGrid"></div>
   </main>
 
-  <!-- Wallet Modal (Firebase Firestore + 10% Owner Commission) -->
+  <!-- Order Checkout Modal -->
+  <div class="modal" id="orderModal">
+    <div class="modal-content">
+      <button class="close-btn" onclick="closeModal('orderModal')">&times;</button>
+      <h2 style="margin-bottom:10px;">Complete Your Order</h2>
+      <div class="order-box" id="orderSummary"></div>
+      <div class="pay-info" id="ownerPaymentBox">
+        <strong>Payment Instructions:</strong> EasyPaisa — Adnan Khalid (03056921951)
+      </div>
+      <form id="orderForm" onsubmit="handleOrderSubmit(event)">
+        <div class="form-group">
+          <label>Buyer Full Name</label>
+          <input type="text" id="buyerName" required placeholder="e.g. Ali Raza" />
+        </div>
+        <div class="form-group">
+          <label>Phone / WhatsApp Number</label>
+          <input type="text" id="buyerPhone" required placeholder="e.g. 03001234567" />
+        </div>
+        <div class="form-group">
+          <label>Delivery Address & City</label>
+          <textarea id="buyerAddress" rows="2" required placeholder="House/Street, City, Country"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Quantity</label>
+          <input type="number" id="orderQty" min="1" value="1" oninput="updateOrderTotals()" required />
+        </div>
+        <div class="form-group">
+          <label>Unit Price (numeric amount for split calculation)</label>
+          <input type="number" id="orderUnitAmount" min="0.01" step="0.01" oninput="updateOrderTotals()" required />
+        </div>
+        <div class="order-box" id="orderSplitPreview">Total: $0.00 | Owner (10%): $0.00 | Seller (90%): $0.00</div>
+        <div class="form-group">
+          <label>Payment Method</label>
+          <select id="paymentMethod" required>
+            <option value="EasyPaisa">EasyPaisa (Adnan Khalid - 03056921951)</option>
+            <option value="Bank Transfer">Bank Transfer</option>
+            <option value="USDT (Polygon)">USDT (Polygon)</option>
+            <option value="Cash on Delivery">Cash on Delivery (COD)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Transaction ID / TID (agar online bheja hai)</label>
+          <input type="text" id="paymentTid" placeholder="e.g. TID-987654321 or COD" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%; padding:10px;" id="orderSubmitBtn">Place Order (Firebase + Google Sheet)</button>
+        <p id="orderMsg" class="wallet-msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- Wallet Modal -->
   <div class="modal" id="walletModal">
     <div class="modal-content">
       <button class="close-btn" onclick="closeModal('walletModal')">&times;</button>
@@ -124,7 +177,6 @@
         <button id="walletOwnerTab" onclick="switchWalletTab('owner')">Owner Wallet</button>
       </div>
 
-      <!-- Receive / Sale Form (Saved to Firebase) -->
       <form id="receiveForm" onsubmit="handleReceive(event)">
         <div class="form-group">
           <label>Total Sale Amount ($)</label>
@@ -138,7 +190,6 @@
         <button type="submit" class="btn btn-wallet" style="width:100%; padding:10px;">+ Submit Sale to Firebase</button>
       </form>
 
-      <!-- Withdraw Form (Saved to Firebase) -->
       <form id="withdrawForm" onsubmit="handleWithdraw(event)" style="display:none;">
         <div class="form-group">
           <label>Withdraw From Wallet</label>
@@ -154,9 +205,8 @@
         <div class="form-group">
           <label>Withdraw Method</label>
           <select id="withdrawMethod" required>
-            <option value="Bank Transfer">Bank Transfer</option>
-            <option value="JazzCash">JazzCash</option>
             <option value="EasyPaisa">EasyPaisa</option>
+            <option value="Bank Transfer">Bank Transfer</option>
             <option value="USDT (Polygon)">USDT (Polygon)</option>
           </select>
         </div>
@@ -167,24 +217,20 @@
         <button type="submit" class="btn btn-danger" style="width:100%; padding:10px;">- Submit Withdraw Request</button>
       </form>
 
-      <!-- Website Owner Wallet Details Tab (Saved in Firebase) -->
       <form id="ownerWalletForm" onsubmit="saveOwnerDetails(event)" style="display:none;">
         <div class="form-group">
           <label>Owner / Market Name</label>
-          <input type="text" id="ownerName" placeholder="International Market Admin" required />
+          <input type="text" id="ownerName" placeholder="Adnan Khalid" required />
         </div>
         <div class="form-group">
-          <label>Owner JazzCash / EasyPaisa / Bank Account</label>
-          <input type="text" id="ownerBank" placeholder="e.g. 0300-9716828 / IBAN" required />
+          <label>Owner EasyPaisa / Bank Account</label>
+          <input type="text" id="ownerBank" placeholder="EasyPaisa: 03056921951" required />
         </div>
         <div class="form-group">
           <label>Owner USDT (Polygon) Wallet Address</label>
           <input type="text" id="ownerUsdt" placeholder="0x..." />
         </div>
         <button type="submit" class="btn btn-primary" style="width:100%; padding:10px;">Save Owner Wallet in Firebase</button>
-        <p style="font-size:0.78rem; color:#4b5563; margin-top:8px;">
-          Har sale ka 10% commission Firebase mein Owner Wallet ke naam se record hota hai.
-        </p>
       </form>
 
       <p id="walletMsg" class="wallet-msg"></p>
@@ -256,6 +302,9 @@
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
     import { getFirestore, collection, addDoc, getDocs, doc, setDoc, getDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
+    // APNA GOOGLE APPS SCRIPT WEB APP URL YAHAN PASTE KAREIN
+    const GOOGLE_SHEET_WEBHOOK_URL = "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+
     const firebaseConfig = {
       apiKey: "AIzaSyANhbQy_031niwc6DQV-W9G0Ik49qdEvkQ",
       authDomain: "international-market-dd80f.firebaseapp.com",
@@ -288,64 +337,163 @@
     };
 
     const LEGAL_PAGES = {
-      disclaimer: {
-        title: "Disclaimer",
-        html: "<p>International Market is a multi-vendor listing directory. Product quality, pricing, stock, and WhatsApp orders are handled directly by individual sellers.</p>"
-      },
-      terms: {
-        title: "Terms and Conditions",
-        html: "<p>By listing products or creating a store, sellers agree to provide accurate descriptions, valid contact numbers, and lawful goods. International Market charges a 10% platform commission on sales.</p>"
-      },
-      contact: {
-        title: "Contact Us",
-        html: `
-          <p>For support, takedowns, or store inquiries, please contact us:</p>
-          <p style="margin-top:10px;"><strong>Email:</strong> <a href="mailto:adnanbingi0@gmail.com" style="color:#0369a1;">adnanbingi0@gmail.com</a></p>
-          <p style="margin-top:6px;"><strong>Mobile / WhatsApp:</strong> <a href="https://wa.me/923009716828" target="_blank" rel="noopener noreferrer" style="color:#059669; font-weight:600;">+92 300 9716828</a></p>
-        `
-      },
-      sitemap: {
-        title: "Sitemap",
-        html: `
-          <ul style="padding-left:18px;">
-            <li><a href="#" onclick="closeModal('legalModal');filterCategory('All');return false;">All Products</a></li>
-            <li><a href="#" onclick="closeModal('legalModal');filterCategory('Fashion');return false;">Fashion &amp; Suits</a></li>
-            <li><a href="#" onclick="closeModal('legalModal');filterCategory('Electronics');return false;">Electronics</a></li>
-            <li><a href="#" onclick="closeModal('legalModal');filterCategory('Food');return false;">Organic &amp; Food</a></li>
-            <li><a href="#" onclick="closeModal('legalModal');filterCategory('Handmade');return false;">Handmade</a></li>
-            <li><a href="#" onclick="closeModal('legalModal');handleSellClick();return false;">Seller Portal / Add Product</a></li>
-          </ul>
-        `
-      }
+      disclaimer: { title: "Disclaimer", html: "<p>International Market is a multi-vendor listing directory. Orders and payments are tracked via Firebase and Google Sheets.</p>" },
+      terms: { title: "Terms and Conditions", html: "<p>International Market charges a 10% platform commission on sales.</p>" },
+      contact: { title: "Contact Us", html: `<p><strong>Email:</strong> adnanbingi0@gmail.com</p><p><strong>WhatsApp:</strong> +92 300 9716828</p>` },
+      sitemap: { title: "Sitemap", html: `<p>Browse categories above or open Seller Portal to add products.</p>` }
     };
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
 
-    let currentUser = null, currentStore = null, authMode = 'login', selectedCategory = 'All', allProducts = [];
+    let currentUser = null, currentStore = null, authMode = 'login', selectedCategory = 'All', allProducts = [], activeOrderProduct = null;
+    let ownerWalletInfo = { name: "Adnan Khalid", bank: "EasyPaisa: 03056921951", usdt: "" };
 
-    // -------- Firebase Wallet & 10% Commission Logic --------
     let sellerBalance = 0;
     let adminBalance = 0;
     let transactions = [];
+
+    function extractNumericPrice(priceStr = "") {
+      const match = String(priceStr).replace(/,/g, "").match(/(\d+(?:\.\d+)?)/);
+      return match ? parseFloat(match[1]) : 0;
+    }
+
+    function renderOwnerPaymentBox() {
+      document.getElementById("ownerPaymentBox").innerHTML = `
+        <strong>Send Payment To (${escapeHtml(ownerWalletInfo.name || "Adnan Khalid")}):</strong><br>
+        Account: <strong>${escapeHtml(ownerWalletInfo.bank || "EasyPaisa: 03056921951")}</strong><br>
+        ${ownerWalletInfo.usdt ? `USDT (Polygon): <strong>${escapeHtml(ownerWalletInfo.usdt)}</strong>` : ""}
+      `;
+    }
+
+    window.openOrderModal = (productId) => {
+      const prod = allProducts.find(p => p.id === productId);
+      if (!prod) return;
+      activeOrderProduct = prod;
+      document.getElementById("orderMsg").textContent = "";
+      document.getElementById("orderSummary").innerHTML = `
+        <strong>${escapeHtml(prod.title)}</strong> — Store: <strong>${escapeHtml(prod.storeName || "Seller")}</strong><br>
+        Listed Price: <strong>${escapeHtml(prod.price || "")}</strong>
+      `;
+      document.getElementById("orderQty").value = 1;
+      document.getElementById("orderUnitAmount").value = extractNumericPrice(prod.price) || 10;
+      renderOwnerPaymentBox();
+      window.updateOrderTotals();
+      window.openModal("orderModal");
+    };
+
+    window.updateOrderTotals = () => {
+      const qty = Math.max(1, parseInt(document.getElementById("orderQty").value, 10) || 1);
+      const unit = Math.max(0, parseFloat(document.getElementById("orderUnitAmount").value) || 0);
+      const total = qty * unit;
+      const ownerFee = total * 0.10;
+      const sellerShare = total - ownerFee;
+      document.getElementById("orderSplitPreview").textContent =
+        `Total: ${total.toFixed(2)} | Owner (10%): ${ownerFee.toFixed(2)} | Seller (90%): ${sellerShare.toFixed(2)}`;
+    };
+
+    async function sendOrderToGoogleSheet(payload) {
+      if (!GOOGLE_SHEET_WEBHOOK_URL || GOOGLE_SHEET_WEBHOOK_URL.includes("PASTE_YOUR_GOOGLE_APPS_SCRIPT")) {
+        return { skipped: true };
+      }
+      await fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      return { skipped: false };
+    }
+
+    window.handleOrderSubmit = async (e) => {
+      e.preventDefault();
+      if (!activeOrderProduct) return;
+      const msgEl = document.getElementById("orderMsg");
+      const btn = document.getElementById("orderSubmitBtn");
+      btn.disabled = true;
+
+      const qty = Math.max(1, parseInt(document.getElementById("orderQty").value, 10) || 1);
+      const unit = Math.max(0, parseFloat(document.getElementById("orderUnitAmount").value) || 0);
+      const totalAmount = qty * unit;
+      const ownerFee10 = totalAmount * 0.10;
+      const sellerShare90 = totalAmount - ownerFee10;
+
+      const orderData = {
+        createdAt: Date.now(),
+        createdAtIso: new Date().toISOString(),
+        productId: activeOrderProduct.id,
+        productTitle: activeOrderProduct.title || "",
+        storeName: activeOrderProduct.storeName || "Seller",
+        sellerId: activeOrderProduct.sellerId || "",
+        buyerName: document.getElementById("buyerName").value.trim(),
+        buyerPhone: document.getElementById("buyerPhone").value.trim(),
+        buyerAddress: document.getElementById("buyerAddress").value.trim(),
+        quantity: qty,
+        unitAmount: unit,
+        totalAmount,
+        ownerFee10,
+        sellerShare90,
+        paymentMethod: document.getElementById("paymentMethod").value,
+        paymentTid: document.getElementById("paymentTid").value.trim(),
+        status: "pending_verification"
+      };
+
+      try {
+        const orderRef = await addDoc(collection(db, "orders"), orderData);
+        await addDoc(collection(db, "wallet_txs"), {
+          type: "sale",
+          orderId: orderRef.id,
+          sellerId: orderData.sellerId,
+          storeName: orderData.storeName,
+          totalAmount,
+          ownerFee10,
+          sellerShare90,
+          note: `Order ${orderRef.id.slice(0, 6)} (${orderData.productTitle}) - TID ${orderData.paymentTid}`,
+          status: "pending",
+          createdAt: Date.now()
+        });
+
+        const sheetResult = await sendOrderToGoogleSheet({ orderId: orderRef.id, ...orderData });
+
+        msgEl.style.color = "#10b981";
+        msgEl.textContent = sheetResult.skipped
+          ? `Order #${orderRef.id.slice(0, 6)} Firebase mein save ho gaya! (Google Sheet URL abhi add nahi hua)`
+          : `Order #${orderRef.id.slice(0, 6)} Firebase aur Google Sheet dono mein save ho gaya!`;
+
+        document.getElementById("orderForm").reset();
+        loadWalletFromFirebase();
+      } catch (err) {
+        msgEl.style.color = "#ef4444";
+        msgEl.textContent = "Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    };
 
     async function loadWalletFromFirebase() {
       try {
         const ownerSnap = await getDoc(doc(db, "settings", "owner_wallet"));
         if (ownerSnap.exists()) {
           const data = ownerSnap.data();
+          ownerWalletInfo = data;
+          renderOwnerPaymentBox();
           const nameEl = document.getElementById('ownerName');
           const bankEl = document.getElementById('ownerBank');
           const usdtEl = document.getElementById('ownerUsdt');
-          if (nameEl) nameEl.value = data.name || '';
-          if (bankEl) bankEl.value = data.bank || '';
+          if (nameEl) nameEl.value = data.name || 'Adnan Khalid';
+          if (bankEl) bankEl.value = data.bank || 'EasyPaisa: 03056921951';
           if (usdtEl) usdtEl.value = data.usdt || '';
+        } else {
+          renderOwnerPaymentBox();
+          const nameEl = document.getElementById('ownerName');
+          const bankEl = document.getElementById('ownerBank');
+          if (nameEl) nameEl.value = ownerWalletInfo.name;
+          if (bankEl) bankEl.value = ownerWalletInfo.bank;
         }
 
         const salesSnap = await getDocs(query(collection(db, "wallet_txs"), orderBy("createdAt", "desc")));
-        let totalSeller = 0;
-        let totalOwner = 0;
+        let totalSeller = 0, totalOwner = 0;
         const txRows = [];
 
         salesSnap.forEach(d => {
@@ -357,7 +505,7 @@
           txRows.push({
             type: 'sale',
             amount: Number(s.totalAmount || 0),
-            note: `${s.note || 'Sale'} [${s.status || 'pending'}] (Owner: $${ownerFee.toFixed(2)} | Seller: $${sellerShare.toFixed(2)})`,
+            note: `${s.note || 'Sale'} [${s.status || 'pending'}]`,
             date: s.createdAt ? new Date(s.createdAt).toLocaleDateString() : '',
             ts: s.createdAt || 0
           });
@@ -372,7 +520,7 @@
           txRows.push({
             type: 'withdraw',
             amount: amt,
-            note: `${w.from === 'admin' ? 'Owner' : 'Seller'} Withdraw (${w.method}) [${w.status || 'pending'}]`,
+            note: `${w.from === 'admin' ? 'Owner' : 'Seller'} Withdraw (${w.method})`,
             date: w.createdAt ? new Date(w.createdAt).toLocaleDateString() : '',
             ts: w.createdAt || 0
           });
@@ -409,12 +557,15 @@
       e.preventDefault();
       const msgEl = document.getElementById('walletMsg');
       try {
-        await setDoc(doc(db, "settings", "owner_wallet"), {
+        const payload = {
           name: document.getElementById('ownerName').value.trim(),
           bank: document.getElementById('ownerBank').value.trim(),
           usdt: document.getElementById('ownerUsdt').value.trim(),
           updatedAt: Date.now()
-        });
+        };
+        await setDoc(doc(db, "settings", "owner_wallet"), payload);
+        ownerWalletInfo = payload;
+        renderOwnerPaymentBox();
         msgEl.style.color = '#10b981';
         msgEl.textContent = 'Owner Wallet details Firebase mein save ho gayi hain!';
       } catch (err) {
@@ -463,12 +614,12 @@
           totalAmount: total,
           ownerFee10: commission,
           sellerShare90: sellerShare,
-          note: note,
+          note,
           status: "pending",
           createdAt: Date.now()
         });
         msgEl.style.color = '#10b981';
-        msgEl.textContent = `Sale Firebase mein submit ho gayi! 10% ($${commission.toFixed(2)}) Owner aur 90% ($${sellerShare.toFixed(2)}) Seller.`;
+        msgEl.textContent = `Sale Firebase mein submit ho gayi!`;
         document.getElementById('receiveForm').reset();
         window.updateSplitPreview();
         loadWalletFromFirebase();
@@ -499,17 +650,17 @@
 
       try {
         await addDoc(collection(db, "withdraw_requests"), {
-          from: from,
+          from,
           sellerId: currentUser ? currentUser.uid : "guest",
           storeName: currentStore?.storeName || "Owner / Seller",
-          amount: amount,
-          method: method,
-          account: account,
+          amount,
+          method,
+          account,
           status: "pending",
           createdAt: Date.now()
         });
         msgEl.style.color = '#10b981';
-        msgEl.textContent = `Withdraw request ($${amount.toFixed(2)}) Firebase mein submit ho gayi!`;
+        msgEl.textContent = `Withdraw request submit ho gayi!`;
         document.getElementById('withdrawForm').reset();
         loadWalletFromFirebase();
       } catch (err) {
@@ -517,7 +668,6 @@
         msgEl.textContent = 'Error: ' + err.message;
       }
     };
-    // ------------------------------------------------------------
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
@@ -563,7 +713,10 @@
               <h3>${escapeHtml(p.title || 'Untitled')}</h3>
               <p>${escapeHtml(p.desc || '')}</p>
               <div class="price">${escapeHtml(p.price || '')}</div>
-              <a class="buy-btn" href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">Order via WhatsApp</a>
+              <div class="card-actions">
+                <button class="order-btn" onclick="openOrderModal('${escapeHtml(p.id)}')">Buy Now (Order Form)</button>
+                <a class="buy-btn" href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">Order via WhatsApp</a>
+              </div>
             </div>
           </div>
         `;
@@ -602,7 +755,6 @@
       document.getElementById('signupFields').style.display = mode === 'signup' ? 'block' : 'none';
       document.getElementById('authSubmitBtn').textContent = mode === 'signup' ? 'Create My Store' : 'Login';
     };
-    window.handleSellClick = () => currentUser ? window.openModal('productModal') : window.openAuthModal('signup');
 
     window.handleAuth = async e => {
       e.preventDefault();
@@ -625,10 +777,7 @@
 
     window.handleAddProduct = async e => {
       e.preventDefault();
-      if (!currentUser) {
-        alert("Please log in first.");
-        return;
-      }
+      if (!currentUser) { alert("Please log in first."); return; }
       await addDoc(collection(db, "products"), {
         sellerId: currentUser.uid,
         title: document.getElementById('prodTitle').value.trim(),
