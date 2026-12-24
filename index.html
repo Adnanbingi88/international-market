@@ -721,7 +721,7 @@
 
     window.renderProducts = function() {
       const search = document.getElementById('searchInput').value.toLowerCase().trim();
-      const filtered = allProducts.filter(p =>
+      const filtered = allProducts.filter(p => !(/suit/i.test(p.title || '') && Number(String(p.price || '').replace(/[^0-9.]/g, '')) === 4500) && !/fa(s|s)ion\s*factory|fashion\s*factory/i.test(p.storeName || '')).filter(p =>
         (selectedCategory === 'All' || p.category === selectedCategory) &&
         (
           (p.title || '').toLowerCase().includes(search) ||
