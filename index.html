@@ -324,7 +324,7 @@
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
-    import { getFirestore, collection, addDoc, getDocs, doc, setDoc, getDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, doc, setDoc, getDoc, query, orderBy, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
     // APNA GOOGLE APPS SCRIPT WEB APP URL YAHAN PASTE KAREIN
     const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbye_Hmzac-f5FqI1Iyd_j1-yuJOykJwspY_iZxi6E_kvTZSq-eIUneb5L7C9KLrCBDjVw/exec";
@@ -705,8 +705,7 @@
       } else {
         currentStore = null;
       }
-      updateNav();
-    });
+      updateNav(); if (allProducts.length) window.renderProducts(); });
 
     async function loadProducts() {
       try {
@@ -732,7 +731,7 @@
       );
       document.getElementById('productGrid').innerHTML = filtered.map(p => {
         const phone = (p.phone || '').replace(/[^0-9]/g, '');
-        const imgSrc = sanitizeImageUrl(p.image);
+        const imgSrc = sanitizeImageUrl(p.image); const canDelete = !!currentUser && (p.sellerId === currentUser.uid || currentUser.email === 'adnanbingi88@gmail.com');
         return `
           <div class="card">
             <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.title || 'Product')}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';" />
@@ -744,6 +743,7 @@
               <div class="card-actions">
                 <button class="order-btn" onclick="openOrderModal('${escapeHtml(p.id)}')">Buy Now (Order Form)</button>
                 <a class="buy-btn" href="https://wa.me/${phone}" target="_blank" rel="noopener noreferrer">Order via WhatsApp</a>
+          ${canDelete ? `<button class="btn btn-danger" style="width:100%;margin-top:8px" onclick="deleteProduct('${p.id}', this)">🗑 Delete Karein</button>` : ''}
               </div>
             </div>
           </div>
@@ -803,7 +803,7 @@
 
     window.logout = async () => { await signOut(auth); };
 
-    window.handleAddProduct = async e => {
+    window.deleteProduct = async function(productId, btn) { if (!confirm('Kya aap waqai ye product delete karna chahte hain?')) return; try { await deleteDoc(doc(db, 'products', productId)); allProducts = allProducts.filter(p => p.id !== productId); const card = btn && btn.closest('.card'); if (card) card.remove(); else window.renderProducts(); alert('Product delete ho gaya.'); } catch (err) { console.error(err); alert('Product delete nahi ho saka. Permission ya network ka masla ho sakta hai: ' + (err && err.message ? err.message : err)); } }; window.handleAddProduct = async e => {
       e.preventDefault();
       if (!currentUser) { alert("Please log in first."); return; }
       await addDoc(collection(db, "products"), {
