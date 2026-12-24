@@ -326,7 +326,7 @@
     import { getFirestore, collection, addDoc, getDocs, doc, setDoc, getDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
     // APNA GOOGLE APPS SCRIPT WEB APP URL YAHAN PASTE KAREIN
-    const GOOGLE_SHEET_WEBHOOK_URL = "PASTE_YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL_HERE";
+    const GOOGLE_SHEET_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbye_Hmzac-f5FqI1Iyd_j1-yuJOykJwspY_iZxi6E_kvTZSq-eIUneb5L7C9KLrCBDjVw/exec";
 
     const firebaseConfig = {
       apiKey: "AIzaSyANhbQy_031niwc6DQV-W9G0Ik49qdEvkQ",
@@ -424,8 +424,8 @@
       await fetch(GOOGLE_SHEET_WEBHOOK_URL, {
         method: "POST",
         mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        headers: { "Content-Type": "text/plain" },
+        body: JSON.stringify({date: payload.createdAtIso || new Date().toISOString(), product: payload.productTitle || payload.product || '', size: payload.size || '', price: payload.totalAmount || payload.price || '', customerName: payload.buyerName || payload.customerName || '', phone: payload.buyerPhone || payload.phone || '', address: payload.buyerAddress || payload.address || '', paymentMethod: payload.paymentMethod || '', note: payload.note || payload.paymentReference || '', status: 'New'})
       });
       return { skipped: false };
     }
