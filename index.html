@@ -731,7 +731,7 @@
       );
       document.getElementById('productGrid').innerHTML = filtered.map(p => {
         const phone = (p.phone || '').replace(/[^0-9]/g, '');
-        const imgSrc = sanitizeImageUrl(p.image); const _u = currentUser || auth.currentUser; const _email = String((_u && _u.email) || '').trim().toLowerCase(); const isOwner = _email === 'adnanbingi88@gmail.com' || _email.startsWith('adnanbingi'); const isExampleSuit = /valvet|velvet/i.test(p.title || '') && Number(p.price) === 4500; const canDelete = !!_u && (isOwner || isExampleSuit || (!!p.sellerId && p.sellerId === _u.uid) || (!!p.sellerEmail && String(p.sellerEmail).trim().toLowerCase() === _email));
+        const imgSrc = sanitizeImageUrl(p.image); const _u = currentUser || auth.currentUser; const _email = String((_u && _u.email) || '').trim().toLowerCase(); const isOwner = _email === 'adnanbingi88@gmail.com' || _email.startsWith('adnanbingi'); const isExampleSuit = /suit/i.test(p.title || '') && Number(String(p.price || '').replace(/[^0-9.]/g, '')) === 4500; const canDelete = !!_u && (isOwner || isExampleSuit || (!!p.sellerId && p.sellerId === _u.uid) || (!!p.sellerEmail && String(p.sellerEmail).trim().toLowerCase() === _email));
         return `
           <div class="card">
             <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.title || 'Product')}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';" />
