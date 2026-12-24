@@ -354,7 +354,7 @@
     const sanitizeImageUrl = (url = "") => {
       try {
         const parsed = new URL(url);
-        return (parsed.protocol === "https:" || parsed.protocol === "http:") ? parsed.href : FALLBACK_IMAGE;
+        return (parsed.protocol === "https:" || parsed.protocol === "http:" || (parsed.protocol === "data:" && /^data:image\/(png|jpe?g|webp|gif|avif);base64,/i.test(parsed.href))) ? parsed.href : FALLBACK_IMAGE;
       } catch {
         return FALLBACK_IMAGE;
       }
@@ -827,5 +827,6 @@
     loadWalletFromFirebase();
     loadProducts();
   </script>
+<script>(function(){var input=document.getElementById('prodPhoto');if(!input)return;input.addEventListener('change',async function(){var file=input.files&&input.files[0];if(!file)return;try{var bmp;try{bmp=await createImageBitmap(file);}catch(e){bmp=await new Promise(function(res,rej){var img=new Image();var url=URL.createObjectURL(file);img.onload=function(){URL.revokeObjectURL(url);res(img);};img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('decode'));};img.src=url;});}var w=bmp.width,h=bmp.height,max=800,scale=Math.min(1,max/Math.max(w,h)),cw=Math.max(1,Math.round(w*scale)),ch=Math.max(1,Math.round(h*scale)),data='';for(var attempt=0;attempt<6;attempt++){var canvas=document.createElement('canvas');canvas.width=cw;canvas.height=ch;var ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,cw,ch);ctx.drawImage(bmp,0,0,cw,ch);data=canvas.toDataURL('image/jpeg',Math.max(0.45,0.82-attempt*0.08));if(data.length<700000)break;cw=Math.max(1,Math.round(cw*0.8));ch=Math.max(1,Math.round(ch*0.8));}if(bmp.close)bmp.close();document.getElementById('prodImage').value=data;var prev=document.getElementById('prodPhotoPreview');if(prev){prev.src=data;prev.style.display='block';}}catch(err){document.getElementById('prodImage').value='';input.value='';alert('Photo load nahi ho saki. JPG, PNG ya WebP photo chunein. / Could not load this photo. Please choose a JPG, PNG or WebP image.');}});})();</script>
 </body>
 </html>
