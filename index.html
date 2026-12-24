@@ -705,7 +705,7 @@
       } else {
         currentStore = null;
       }
-      updateNav(); if (allProducts.length) window.renderProducts(); });
+      updateNav(); window.renderProducts(); });
 
     async function loadProducts() {
       try {
@@ -731,7 +731,7 @@
       );
       document.getElementById('productGrid').innerHTML = filtered.map(p => {
         const phone = (p.phone || '').replace(/[^0-9]/g, '');
-        const imgSrc = sanitizeImageUrl(p.image); const canDelete = !!currentUser && (p.sellerId === currentUser.uid || currentUser.email === 'adnanbingi88@gmail.com');
+        const imgSrc = sanitizeImageUrl(p.image); const _u = currentUser || auth.currentUser; const _email = String((_u && _u.email) || '').trim().toLowerCase(); const isOwner = _email === 'adnanbingi88@gmail.com'; const canDelete = !!_u && (isOwner || (!!p.sellerId && p.sellerId === _u.uid));
         return `
           <div class="card">
             <img src="${escapeHtml(imgSrc)}" alt="${escapeHtml(p.title || 'Product')}" loading="lazy" onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';" />
