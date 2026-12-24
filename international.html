@@ -105,7 +105,7 @@
         <div class="form-group"><label>Title</label><input type="text" id="prodTitle" required /></div>
         <div class="form-group"><label>Category</label><select id="prodCategory"><option>Fashion</option><option>Electronics</option><option>Food</option><option>Handmade</option></select></div>
         <div class="form-group"><label>Price</label><input type="text" id="prodPrice" required placeholder="$25 / Rs. 4,500" /></div>
-        <div class="form-group"><label>Image URL</label><input type="url" id="prodImage" placeholder="https://..." /></div>
+        <div class="form-group"><label>Product Photo Chunein / Choose Product Photo</label><input type="file" id="prodPhoto" accept="image/*"><input type="hidden" id="prodImage"><img id="prodPhotoPreview" alt="Product photo preview" style="display:none;max-width:100%;margin-top:8px;border-radius:8px;"></div>
         <div class="form-group"><label>WhatsApp Number</label><input type="text" id="prodPhone" required placeholder="923009716828" /></div>
         <div class="form-group"><label>Description</label><textarea id="prodDesc" rows="2" required></textarea></div>
         <button type="submit" class="btn btn-primary" style="width:100%; padding:10px;">Publish Product</button>
@@ -221,7 +221,8 @@
 
     window.logout = async () => { await signOut(auth); };
 
-    window.handleAddProduct = async e => {
+    document.getElementById('prodPhoto').addEventListener('change',function(e){const file=e.target.files&&e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=function(){const img=new Image();img.onload=function(){let w=img.width,h=img.height;const scale=Math.min(1,800/Math.max(w,h));w=Math.max(1,Math.round(w*scale));h=Math.max(1,Math.round(h*scale));let q=0.8,data='';for(let i=0;i<6;i++){const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);data=c.toDataURL('image/jpeg',q);if(data.length<=700*1024)break;q=Math.max(0.3,q-0.15);w=Math.max(1,Math.round(w*0.8));h=Math.max(1,Math.round(h*0.8));}document.getElementById('prodImage').value=data;const prev=document.getElementById('prodPhotoPreview');prev.src=data;prev.style.display='block';};img.src=reader.result;};reader.readAsDataURL(file);});
+window.handleAddProduct = async e => {
       e.preventDefault();
       await addDoc(collection(db, "products"), {
         title: document.getElementById('prodTitle').value.trim(),
