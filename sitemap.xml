@@ -1,13 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://adnanbingi88.github.io/international-market/</loc>
-    <changefreq>daily</changefreq>
-    <priority>1.0</priority>
-  </url>
-  <url>
-    <loc>https://adnanbingi88.github.io/international-market/international.html</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.8</priority>
-  </url>
+  <url><loc>https://international-market.vercel.app/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://international-market.vercel.app/international.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://international-market.vercel.app/about.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://international-market.vercel.app/contact.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://international-market.vercel.app/terms.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://international-market.vercel.app/privacy.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://international-market.vercel.app/returns.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://international-market.vercel.app/shipping.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://adnanbingi88.github.io/international-market/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>
+  <url><loc>https://adnanbingi88.github.io/international-market/international.html</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://adnanbingi88.github.io/international-market/about.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://adnanbingi88.github.io/international-market/contact.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://adnanbingi88.github.io/international-market/terms.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://adnanbingi88.github.io/international-market/privacy.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://adnanbingi88.github.io/international-market/returns.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
+  <url><loc>https://adnanbingi88.github.io/international-market/shipping.html</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>
 </urlset>
