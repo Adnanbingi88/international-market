@@ -41,7 +41,7 @@
     .categories { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; padding: 14px 20px; background: #fff; border-bottom: 1px solid #e5e7eb; }
     .cat-btn { padding: 7px 15px; border-radius: 20px; border: 1px solid #d1d5db; background: #fff; cursor: pointer; }
     .cat-btn.active { background: #131921; color: #fff; border-color: #131921; }
-    .mode-banner { background: #d1fae5; color: #065f46; text-align: center; padding: 8px 15px; font-size: 0.88rem; }
+    .mode-banner { display: none; background: #d1fae5; color: #065f46; text-align: center; padding: 8px 15px; font-size: 0.88rem; }
     .container { max-width: 1200px; margin: 24px auto; padding: 0 16px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 18px; }
     .card { background: #fff; border-radius: 10px; overflow: hidden; border: 1px solid #e5e7eb; display: flex; flex-direction: column; }
@@ -110,7 +110,7 @@
 
   <section class="hero">
     <h1>International Market — Buy & Sell Online in Pakistan</h1><p class="hero-sub">Fashion, electronics, food and handmade products — Cash on Delivery, Easypaisa aur UBL Bank Transfer ke saath.</p><a class="shop-now" href="#productGrid">🛍️ Shop Now</a>
-  </section><div class="trust-badges"><span>🚚 Cash on Delivery</span><span>↩️ 7 Din Return</span><span>🔒 Payment Mehfooz</span><span>📱 WhatsApp Support</span></div><div class="categories">
+  </section><div class="trust-badges"><span>🚚 Cash on Delivery</span><span>↩️ 7 Din Return</span><span>🔒 Payment Mehfooz</span><span>📱 WhatsApp Support</span></div><section style="max-width:1100px;margin:14px auto;padding:16px 20px;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;color:#111827;line-height:1.7"><h2 style="margin:0 0 8px;font-size:1.15rem">🔒 Payment Protection — Paisay Mehfooz</h2><p style="margin:6px 0"><strong>Online payment (Easypaisa / bank transfer) freeze rahegi</strong> jab tak customer asal order receive na kar le. Customer ki tasdeeq ke baad hi payment seller ko milegi, taake koi fraud na kar sake.</p><p style="margin:6px 0"><strong>Cash on Delivery par payment freeze nahi hoti</strong> kyunke paisa courier ko diya jata hai. Customer parcel check kar ke paisa de; cheez ghalat ya kharab ho to parcel wapas kar de aur paisa na de.</p></section><div class="categories">
     <button class="cat-btn active" onclick="filterCategory('All', this)">All</button>
     <button class="cat-btn" onclick="filterCategory('Fashion', this)">Fashion & Suits</button>
     <button class="cat-btn" onclick="filterCategory('Electronics', this)">Electronics</button>
@@ -129,7 +129,7 @@
       <h2 style="margin-bottom:10px;">Complete Your Order</h2>
       <div class="order-box" id="orderSummary"></div>
       <div class="pay-info" id="ownerPaymentBox">
-        <strong>Payment Instructions:</strong> EasyPaisa — Adnan Khalid (03056921951)
+        <strong>Payment Instructions:</strong> EasyPaisa — Adnan Khalid (03056921951)<br><br><strong>Payment Protection:</strong> Online payment (Easypaisa/bank transfer) freeze rahegi jab tak customer asal order receive na kar le. Customer ki tasdeeq ke baad hi payment seller ko milegi, taake koi fraud na kar sake.<br><strong>Cash on Delivery:</strong> COD par payment freeze nahi hoti kyunke paisa courier ko diya jata hai. Customer parcel check kar ke paisa de; cheez ghalat ya kharab ho to parcel wapas kar de aur paisa na de.
       </div>
       <form id="orderForm" onsubmit="handleOrderSubmit(event)">
         <div class="form-group">
